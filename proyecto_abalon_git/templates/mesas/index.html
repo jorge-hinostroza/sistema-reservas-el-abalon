@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de Mesas</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body { background: #f8f9fa; }
+</style>
+</head>
+<body>
+<div class="container mt-5">
+<h2 class="mb-4"> Gestión de Mesas</h2>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for msg in messages %}
+<div class="alert alert-success">{{ msg }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+<div class="mb-3">
+<a href="/admin/mesas/crear" class="btn btn-primary">+ Nueva Mesa</a>
+<a href="/admin" class="btn btn-secondary">Volver Panel</a>
+</div>
+<table class="table table-bordered table-hover bg-white shadow">
+<thead class="table-dark">
+<tr>
+<th>ID</th>
+<th>N° Mesa</th>
+<th>Capacidad</th>
+<th>Activo</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody>
+{% for m in mesas %}
+<tr>
+<td>{{ m.id }}</td>
+<td>{{ m.numero_mesa }}</td>
+<td>{{ m.capacidad }} pers.</td>
+<td>
+{% if m.esta_activo == 1 %}
+<span class="badge bg-success">Activo</span>
+{% else %}
+<span class="badge bg-secondary">Inactivo</span>
+{% endif %}
+</td>
+<td>
+<a href="/admin/mesas/editar/{{ m.id }}" class="btn btn-sm btn-warning">✏ Editar</a>
+<form action="/admin/mesas/estado/{{ m.id }}" method="POST" style="display:inline">
+<button class="btn btn-sm {% if m.esta_activo == 1 %}btn-secondary{% else %}btn-success{% endif %}"
+>{{ 'Desactivar' if m.esta_activo == 1 else 'Activar' }}</button>
+</form>
+<form action="/admin/mesas/eliminar/{{ m.id }}" method="POST" style="display:inline"
+onsubmit="return confirm('¿Eliminar esta mesa?')">
+<button class="btn btn-sm btn-danger">✖</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</body>
+</html>

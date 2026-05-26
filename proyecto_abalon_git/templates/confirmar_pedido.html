@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmar Pedido - El Abalón</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body{
+    background:#f8f9fa;
+}
+.card-box{
+    border:none;
+    border-radius:18px;
+}
+.titulo{
+    font-weight:700;
+}
+.zona-hidden{
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+<div class="row justify-content-center">
+
+<div class="col-lg-8">
+
+<div class="card shadow-lg card-box">
+
+<div class="card-body p-4">
+
+<h2 class="text-center mb-4 titulo">
+🍽️ Confirmar Pedido
+</h2>
+
+<!-- FLASH -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="alert alert-warning">
+{% for msg in messages %}
+{{ msg }}
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- RESUMEN -->
+<div class="mb-4">
+<h5 class="mb-3">🛒 Resumen</h5>
+
+<table class="table table-bordered">
+<thead class="table-dark">
+<tr>
+<th>Producto</th>
+<th>Cantidad</th>
+<th>Precio</th>
+<th>Subtotal</th>
+</tr>
+</thead>
+
+<tbody>
+{% for p in platos %}
+<tr>
+<td>{{ p.nombre }}</td>
+<td>{{ cantidades[p.id] }}</td>
+<td>S/ {{ p.precio }}</td>
+<td>S/ {{ "%.2f"|format(p.precio * cantidades[p.id]) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<h4 class="text-end text-success">
+Total: S/ {{ "%.2f"|format(subtotal) }}
+</h4>
+</div>
+
+<form method="POST">
+
+<!-- ENTREGA -->
+<div class="mb-3">
+<label class="form-label">Tipo de entrega</label>
+<select name="tipo_entrega" id="tipo_entrega" class="form-select">
+<option value="local">Recojo en local</option>
+<option value="delivery">Delivery</option>
+</select>
+</div>
+
+<!-- DELIVERY -->
+<div id="zona_delivery" class="zona-hidden">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Departamento</label>
+<select name="departamento_id" id="departamento" class="form-select">
+<option value="">Seleccione</option>
+
+
+{% for d in departamentos %}
+<option value="{{ d.id }}">{{ d.nombre }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Provincia</label>
+<select name="provincia_id" id="provincia" class="form-select">
+<option value="">Seleccione</option>
+</select>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Distrito</label>
+<select name="distrito_id" id="distrito" class="form-select">
+<option value="">Seleccione</option>
+</select>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Dirección</label>
+<input type="text" name="direccion" class="form-control">
+</div>
+
+</div>
+
+</div>
+
+<!-- COMPROBANTE -->
+<div class="mb-3">
+<label>Tipo de comprobante</label>
+<select name="tipo_comprobante" id="tipo_comprobante" class="form-select">
+<option value="boleta">Boleta</option>
+<option value="factura">Factura</option>
+</select>
+</div>
+
+<!-- DOCUMENTO -->
+<div class="mb-3">
+<label id="label_doc">DNI</label>
+
+<div class="input-group">
+<input type="text" name="dni" id="dni" class="form-control">
+
+<button type="button" class="btn btn-primary" onclick="consultarDocumento()">
+Consultar
+</button>
+</div>
+</div>
+
+<!-- RESPUESTA -->
+<div class="mb-3">
+<label>Nombre / Razón Social</label>
+<input type="text" id="nombre_resultado" name="nombre_cliente" class="form-control" readonly>
+<input type="hidden" name="nombre_cliente" id="nombre_cliente">
+</div>
+
+<!-- PAGO -->
+<div class="mb-4">
+<label>Método de pago</label>
+<select name="metodo_pago" class="form-select">
+<option value="efectivo">Efectivo</option>
+<option value="yape">Yape</option>
+<option value="plin">Plin</option>
+<option value="tarjeta">Tarjeta</option>
+</select>
+</div>
+
+<!-- BOTONES -->
+<div class="d-grid gap-2">
+
+<button class="btn btn-success btn-lg">
+✅ Confirmar Pedido
+</button>
+
+<a href="/carrito" class="btn btn-outline-secondary">
+⬅ Volver al carrito
+</a>
+
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+
+/* MOSTRAR DELIVERY */
+document.getElementById("tipo_entrega").addEventListener("change", function(){
+
+let zona = document.getElementById("zona_delivery");
+
+if(this.value == "delivery"){
+zona.style.display = "block";
+}else{
+zona.style.display = "none";
+}
+
+});
+
+
+/* CAMBIO DNI / RUC */
+document.getElementById("tipo_comprobante").addEventListener("change", function(){
+
+let campo = document.getElementById("dni");
+let label = document.getElementById("label_doc");
+
+if(this.value == "factura"){
+label.innerText = "RUC";
+campo.value = "";
+campo.maxLength = 11;
+}else{
+label.innerText = "DNI";
+campo.value = "";
+campo.maxLength = 8;
+}
+
+});
+
+
+/* CONSULTA */
+function consultarDocumento(){
+
+let tipo = document.getElementById("tipo_comprobante").value;
+let numero = document.getElementById("dni").value;
+
+let url = "";
+
+if(tipo == "boleta"){
+url = "/api/dni/" + numero;
+}else{
+url = "/api/ruc/" + numero;
+}
+
+fetch(url)
+.then(response => response.json())
+.then(data => {
+
+if(tipo == "boleta"){
+document.getElementById("nombre_resultado").value =
+data.nombres + " " + data.apellidoPaterno + " " + data.apellidoMaterno;
+document.getElementById("nombre_cliente").value =
+data.nombres + " " + data.apellidoPaterno + " " + data.apellidoMaterno;
+}else{
+document.getElementById("nombre_resultado").value =
+data.razonSocial;
+document.getElementById("nombre_cliente").value =
+data.razonSocial;
+}
+
+});
+
+}
+
+
+/* PROVINCIAS */
+document.getElementById("departamento").addEventListener("change", function(){
+
+let id = this.value;
+
+fetch("/api/provincias/" + id)
+.then(response => response.json())
+.then(data => {
+
+let provincia = document.getElementById("provincia");
+
+provincia.innerHTML = '<option value="">Seleccione</option>';
+
+data.forEach(item => {
+
+provincia.innerHTML += `
+<option value="${item.id}">
+${item.nombre}
+</option>
+`;
+
+});
+
+document.getElementById("distrito").innerHTML =
+'<option value="">Seleccione</option>';
+
+});
+
+});
+
+
+/* DISTRITOS */
+document.getElementById("provincia").addEventListener("change", function(){
+
+let id = this.value;
+
+fetch("/api/distritos/" + id)
+.then(response => response.json())
+.then(data => {
+
+let distrito = document.getElementById("distrito");
+
+distrito.innerHTML = '<option value="">Seleccione</option>';
+
+data.forEach(item => {
+
+distrito.innerHTML += `
+<option value="${item.id}">
+${item.nombre}
+</option>
+`;
+
+});
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

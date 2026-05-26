@@ -1,0 +1,46 @@
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for msg in messages %}
+      <p style="color:red;">{{ msg }}</p>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crear Cliente</title>
+</head>
+<body>
+
+<h1>Nuevo Cliente</h1>
+
+<form action="/clientes/crear" method="POST">
+
+    <label>Nombre:</label><br>
+    <input type="text" name="nombre" required><br><br>
+
+    <label>Apellido:</label><br>
+    <input type="text" name="apellido" required><br><br>
+
+    <label>Teléfono:</label><br>
+    <input type="text" name="telefono"><br><br>
+
+    <label>Correo:</label><br>
+    <input type="email" name="correo"><br><br>
+
+    <label>DNI:</label><br>
+    <input type="text" name="dni"><br><br>
+
+    <label>Dirección:</label><br>
+    <input type="text" name="direccion"><br><br>
+
+    <button type="submit">Guardar</button>
+
+</form>
+
+<br>
+<a href="/clientes">Volver</a>
+
+</body>
+</html>

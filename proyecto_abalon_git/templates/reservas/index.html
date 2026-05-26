@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas - El Abalón</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body { background: #f8f9fa; }
+.card-box { max-width: 700px; margin: auto; margin-top: 60px; border: none; border-radius: 18px; }
+.slot-btn { width: 100%; margin-bottom: 10px; }
+.slot-disponible { background-color: #d1e7dd; border-color: #0f5132; color: #0f5132; }
+.slot-disponible:hover { background-color: #badbcc; }
+.slot-ocupado { background-color: #f8d7da; border-color: #842029; color: #842029; cursor: not-allowed; opacity: 0.7; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card shadow card-box">
+<div class="card-body p-4">
+<h2 class="text-center mb-4">Reservar Mesa</h2>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for msg in messages %}
+<div class="alert alert-warning">{{ msg }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+<div class="mb-4">
+<label class="form-label">Seleccione fecha</label>
+<input type="date" id="fecha" class="form-control" min="{{ hoy }}" max="{{ hoy_max }}">
+</div>
+<div class="mb-3">
+<label class="form-label">Seleccione hora</label>
+<div id="slots-container" class="row g-2">
+<div class="col-12 text-center text-muted py-4">
+Seleccione una fecha para ver los horarios disponibles
+</div>
+</div>
+</div>
+<a href="/menu" class="btn btn-secondary w-100 mt-3">Volver al menú</a>
+</div>
+</div>
+</div>
+
+<script>
+const fechaInput = document.getElementById('fecha');
+const slotsContainer = document.getElementById('slots-container');
+
+fechaInput.addEventListener('change', function() {
+    const fecha = this.value;
+    if (!fecha) return;
+    fetch('/api/disponibilidad?fecha=' + fecha)
+        .then(r => r.json())
+        .then(data => {
+            slotsContainer.innerHTML = '';
+            data.slots.forEach(slot => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4';
+                const btn = document.createElement('button');
+                btn.className = 'btn slot-btn ' + (slot.disponible ? 'slot-disponible' : 'slot-ocupado');
+                btn.textContent = slot.hora;
+                if (slot.disponible) {
+                    btn.onclick = function() {
+                        window.location.href = '/reservas/crear?fecha=' + fecha + '&hora=' + slot.hora;
+                    };
+                }
+                col.appendChild(btn);
+                slotsContainer.appendChild(col);
+            });
+        });
+});
+
+fechaInput.value = new Date().toISOString().split('T')[0];
+fechaInput.dispatchEvent(new Event('change'));
+</script>
+</body>
+</html>
